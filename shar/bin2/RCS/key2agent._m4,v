@@ -1,0 +1,527 @@
+head	1.12;
+access;
+symbols;
+locks
+	rodmant:1.12; strict;
+comment	@# @;
+
+
+1.12
+date	2013.08.18.11.39.26;	author rodmant;	state Exp;
+branches;
+next	1.11;
+
+1.11
+date	2013.08.18.11.31.57;	author rodmant;	state Exp;
+branches;
+next	1.10;
+
+1.10
+date	2012.04.06.14.04.42;	author rodmant;	state Exp;
+branches;
+next	1.9;
+
+1.9
+date	2012.01.16.01.40.43;	author rodmant;	state Exp;
+branches;
+next	1.8;
+
+1.8
+date	2012.01.16.01.39.55;	author rodmant;	state Exp;
+branches;
+next	1.7;
+
+1.7
+date	2011.04.03.01.02.27;	author rodmant;	state Exp;
+branches;
+next	1.6;
+
+1.6
+date	2011.04.03.00.46.21;	author rodmant;	state Exp;
+branches;
+next	1.5;
+
+1.5
+date	2011.04.02.23.20.39;	author rodmant;	state Exp;
+branches;
+next	1.4;
+
+1.4
+date	2011.04.02.15.45.38;	author rodmant;	state Exp;
+branches;
+next	1.3;
+
+1.3
+date	2011.04.02.12.32.09;	author rodmant;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2011.04.02.12.17.30;	author rodmant;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2011.01.29.16.32.05;	author rodmant;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.12
+log
+@*** empty log message ***
+@
+text
+@#!/usr/bin/expect --
+
+# -------------------------------------------------------------------- 
+# Synopsis: Loads private ssh key specified to your ssh agent,
+#   supplying passphrase taken from encrypted file, starting an ssh
+#   agent if needed.  Uses keychain which gracefully handles case
+#   where key already loaded.
+# -------------------------------------------------------------------- 
+# Rating: tone: tool used: often stable: y notable: y
+# -------------------------------------------------------------------- 
+
+#exp_internal 1
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/auth-2011.04.03/shar/bin2/RCS/key2agent._m4,v $
+# $Date: 2012/01/16 01:40:43 $ GMT    $Revision: 1.9 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2011, 2012 _Tom_Rodman_email
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+set password_lookup rc4-2w
+  # 'rc4-2w' is tool to encrypt and decrypt passwords, and is in PATH
+
+_TCL_MIN_OURVARS
+  #save our basename in $ourname
+
+# ******************************************************************** 
+# parse CLI switches
+# ******************************************************************** 
+set opt_P 0
+set opt_u 0
+
+_TCL_GETOPT(
+  u:P,
+  [<{
+    -u* { shift {getopt_out_list}; set opt_u [shift {getopt_out_list}] }
+    -P* { shift {getopt_out_list}; set opt_P 1 }
+}>])
+
+if {$opt_P == 1 } {
+  set optional_flags "P"
+} else {
+  set optional_flags {}
+}
+
+# ====================================================================
+# $keyfilename is arg to -u
+# ====================================================================
+set keyfilename $opt_u
+
+# ====================================================================
+# get passphrase
+# ====================================================================
+
+  set PF "[exec $password_lookup -${optional_flags}u $keyfilename:key]"
+
+#puts "PF: $PF\r"; exit 0
+
+# ====================================================================
+# eof and timeout procedures
+# ====================================================================
+proc report_eof {ourname last_send_info spawnprocess} {
+  puts stderr "\r$ourname:ERROR: $spawnprocess closed unexpectedly"
+  puts stderr "  $last_send_info"
+  sleep 1
+  exit 1
+}
+
+proc report_timeout {ourname last_send_info spawnprocess} {
+  puts stderr "\r$ourname:ERROR: timed out waiting for expected response to last send"
+  puts stderr "  $last_send_info"
+  sleep 1
+  exit 2
+}
+
+# ====================================================================
+#  spawn keychain
+# ====================================================================
+
+set spawnprocess keychain
+
+set env(TERM) "vt100"; 
+  # value not imp, but must be set
+
+set timeout 20
+  # cygwin can be slow 
+
+spawn sh -c "set -eu;cd ~/.ssh;keychain $keyfilename"
+set last_send_info "spawned \[keychain $keyfilename\], timed out waiting for response"
+
+# ====================================================================
+# supply passphrase if needed
+# ====================================================================
+expect {
+
+  "Known ssh key:" {
+    # key already loaded/nothing to do
+    expect
+      # waits for eof from keychain
+    exit 0
+  }
+
+  "Enter passphrase for ${keyfilename}: " {
+    send "$PF\r"
+      set last_send_info "passphrase entered, wanted this response: \[Identit.* added\]"
+
+    expect {
+      -re "Identit.* added:" {
+        expect
+          # waits for eof from keychain
+        exit 0
+      }
+      eof     { report_eof     $ourname $last_send_info $spawnprocess }
+      timeout { report_timeout $ourname $last_send_info $spawnprocess }
+    }
+  }
+
+  eof     { report_eof     $ourname $last_send_info $spawnprocess }
+  timeout { report_timeout $ourname $last_send_info $spawnprocess }
+}
+
+puts stderr "$ourname:ERROR: internal script error"
+exit 1
+@
+
+
+1.11
+log
+@*** empty log message ***
+@
+text
+@d9 2
+@
+
+
+1.10
+log
+@*** empty log message ***
+@
+text
+@d102 2
+a103 1
+set timeout 10
+d105 2
+a106 2
+spawn sh -c "cd ~/.ssh;keychain $keyfilename"
+set last_send_info "nothing sent, just spawned keychain"
+@
+
+
+1.9
+log
+@*** empty log message ***
+@
+text
+@d14 1
+a14 1
+# $Date: 2012/01/16 01:39:55 $ GMT    $Revision: 1.8 $
+d19 9
+d29 8
+a36 2
+_29R_GROUP_LICENSE
+# --------------------------------------------------------------------
+d121 1
+a121 1
+      set last_send_info "passphrase entered, wanted this response: \[Identity added\]"
+d124 1
+a124 1
+      "Identity added:" {
+@
+
+
+1.8
+log
+@*** empty log message ***
+@
+text
+@d13 2
+a14 2
+# $Source: /usr/local/7Rq/package/cur/main-2010.11.26/lib/sh/RCS/_29r_sh.m4,v $
+# $Date: 2011/05/22 11:40:52 $ GMT    $Revision: 1.28 $
+d18 1
+a18 1
+# Copyright (c) 20XX _Tom_Rodman_email
+@
+
+
+1.7
+log
+@*** empty log message ***
+@
+text
+@d2 2
+d8 1
+d12 8
+d21 1
+@
+
+
+1.6
+log
+@*** empty log message ***
+@
+text
+@d53 2
+a54 2
+  puts "\r$ourname:ERROR: $spawnprocess closed unexpectedly"
+  puts "  $last_send_info"
+d60 2
+a61 2
+  puts "\r$ourname:ERROR: timed out waiting for expected response to last send"
+  puts "  $last_send_info"
+d75 1
+a75 5
+set quicktimeout 100
+set longtimeout  400
+
+set timeout $longtimeout
+#set timeout $quicktimeout
+d111 1
+a111 1
+puts "$ourname:ERROR: internal script error"
+@
+
+
+1.5
+log
+@*** empty log message ***
+@
+text
+@d2 4
+a5 3
+# Synopsis: run keychain to load key specified. 'expect' interacts
+#   w/keychain to supply passphrase.  Handles case where key already
+#   loaded.
+d9 2
+d12 1
+a12 1
+  # 'rc4-2w' is tool to lookup passwords, and is in PATH
+d17 3
+d42 1
+a42 2
+# Get password
+#   due to bug? in cygwin expect, must run this before spawn
+d45 1
+a45 1
+  set PW "[exec $password_lookup -${optional_flags}u $keyfilename:key]"
+d47 1
+a47 1
+#puts "PW: $PW\r"; exit 0
+d85 1
+a85 1
+# wait for passphrase prompt
+d92 1
+a92 1
+      # waits for eof, so output is flushed?
+d97 1
+a97 1
+    send "$PW\r"
+d103 1
+a103 1
+          # waits for eof, so output is flushed?
+@
+
+
+1.4
+log
+@*** empty log message ***
+@
+text
+@d45 1
+a45 1
+# generic eof and timeout procedures
+d48 2
+a49 1
+  puts "\r$ourname:ERROR: $last_send_info: $spawnprocess closed unexpectedly"
+d55 4
+a58 3
+  puts "\r$ourname: timed out waiting for expected response to last send"
+  puts "\r$ourname: about last send: \n  $last_send_info"
+  sleep 1; exit 2
+d86 1
+a86 1
+    expect;
+d88 1
+a88 1
+    exit;
+d93 1
+a93 1
+      set last_send_info "passphrase entered, wanted this response: [Identity added]"
+d97 1
+a97 1
+        expect;
+@
+
+
+1.3
+log
+@*** empty log message ***
+@
+text
+@d8 1
+a8 1
+set PWM rc4-2w
+d40 1
+a40 1
+  set PW "[exec $PWM -${optional_flags}u $keyfilename:key]"
+d42 1
+a42 1
+puts "PW: $PW\r"; exit 0
+d47 4
+a50 3
+proc report_eof {ourname _comment_on_last_send spawnprocess} {
+  puts "\r$ourname: $_comment_on_last_send: $spawnprocess closed unexpectedly"
+  sleep 1; exit 1
+d53 1
+a53 1
+proc report_timeout {ourname _comment_on_last_send spawnprocess} {
+d55 1
+a55 1
+  puts "\r$ourname: about last send: \n  $_comment_on_last_send"
+d63 4
+a66 2
+set env(TERM) "vt100"; # actual value not imp, must be set though
+                       #  best if vt100 if old ataman telnetd is destination
+d69 2
+a70 1
+set longtimeout 400
+d72 1
+a72 1
+#set timeout $quicktimeout # (works every where but on BLR build engine(s)) 
+d74 2
+a75 7
+# ####################################################################
+# ssh to HOST and run job ( no interactive login session )
+# ####################################################################
+
+set spawnprocess keychain
+
+spawn bash -c "cd ~/.ssh;keychain $keyfilename"
+a79 1
+set __comment_on_last_send "no send yet, just spawned keychain"
+d91 1
+a91 1
+      set _comment_on_last_send "passphrase entered, waiting on job completion..."
+d97 1
+a97 1
+        exit;
+d99 2
+a100 3
+      eof {     report_eof     $ourname $__comment_on_last_send $spawnprocess }
+
+      timeout { report_timeout $ourname $__comment_on_last_send $spawnprocess }
+d104 2
+a105 3
+  eof {     report_eof     $ourname $__comment_on_last_send $spawnprocess }
+
+  timeout { report_timeout $ourname $__comment_on_last_send $spawnprocess }
+d108 2
+a109 2
+exit 0
+
+@
+
+
+1.2
+log
+@*** empty log message ***
+@
+text
+@a23 1
+set possible_switch [lindex $argv 0]
+a24 1
+
+a25 1
+
+a26 1
+
+a27 1
+
+d31 1
+a31 1
+# keyfilename arg to -u
+d42 1
+a42 1
+#puts "PW: $PW\r"; exit 0
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d8 4
+a11 1
+regsub .*/ $argv0 "" ourname
+d14 2
+a15 2
+set PWM pwm
+  # ie 'pwm' is in PATH
+d17 6
+a22 5
+# ====================================================================
+# crude method to handle possible -P or -N switch (wish we had getopts!)
+# ====================================================================
+set _ARG1_INDEX 0
+set _ARG2_INDEX 1
+d25 1
+a25 3
+if {[regexp {^-(.*)} $possible_switch matched sub1]} {
+
+  set possible_switch  $sub1
+d27 1
+a27 2
+  set _ARG1_INDEX [expr $_ARG1_INDEX + 1] ; # sort of a shift
+  set _ARG2_INDEX [expr $_ARG2_INDEX + 1]
+d31 1
+a31 1
+  set possible_switch {}
+d36 1
+a36 1
+# keyfilename is first arg
+d38 1
+a38 1
+set keyfilename [lindex $argv $_ARG1_INDEX ]
+d45 1
+a45 1
+  set PW "[exec $PWM -${possible_switch}u $keyfilename:key]"
+@

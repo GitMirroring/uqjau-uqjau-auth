@@ -1,0 +1,2142 @@
+head	1.37;
+access;
+symbols;
+locks
+	rodmant:1.37; strict;
+comment	@# @;
+
+
+1.37
+date	2014.07.29.13.14.35;	author rodmant;	state Exp;
+branches;
+next	1.36;
+
+1.36
+date	2013.08.16.11.21.04;	author rodmant;	state Exp;
+branches;
+next	1.35;
+
+1.35
+date	2012.06.27.23.21.08;	author rodmant;	state Exp;
+branches;
+next	1.34;
+
+1.34
+date	2012.06.27.23.09.12;	author rodmant;	state Exp;
+branches;
+next	1.33;
+
+1.33
+date	2011.04.16.12.27.50;	author rodmant;	state Exp;
+branches;
+next	1.32;
+
+1.32
+date	2011.04.12.22.28.21;	author rodmant;	state Exp;
+branches;
+next	1.31;
+
+1.31
+date	2011.04.02.02.53.14;	author rodmant;	state Exp;
+branches;
+next	1.30;
+
+1.30
+date	2011.02.22.02.11.16;	author rodmant;	state Exp;
+branches;
+next	1.29;
+
+1.29
+date	2011.02.22.01.57.39;	author rodmant;	state Exp;
+branches;
+next	1.28;
+
+1.28
+date	2011.02.22.01.55.17;	author rodmant;	state Exp;
+branches;
+next	1.27;
+
+1.27
+date	2011.02.21.02.58.52;	author rodmant;	state Exp;
+branches;
+next	1.26;
+
+1.26
+date	2011.02.21.02.16.58;	author rodmant;	state Exp;
+branches;
+next	1.25;
+
+1.25
+date	2011.01.29.15.37.37;	author rodmant;	state Exp;
+branches;
+next	1.24;
+
+1.24
+date	2011.01.28.20.46.14;	author rodmant;	state Exp;
+branches;
+next	1.23;
+
+1.23
+date	2011.01.28.20.43.55;	author rodmant;	state Exp;
+branches;
+next	1.22;
+
+1.22
+date	2011.01.28.20.42.04;	author rodmant;	state Exp;
+branches;
+next	1.21;
+
+1.21
+date	2011.01.28.20.40.52;	author rodmant;	state Exp;
+branches;
+next	1.20;
+
+1.20
+date	2011.01.28.20.38.42;	author rodmant;	state Exp;
+branches;
+next	1.19;
+
+1.19
+date	2011.01.28.01.06.41;	author rodmant;	state Exp;
+branches;
+next	1.18;
+
+1.18
+date	2011.01.28.01.03.02;	author rodmant;	state Exp;
+branches;
+next	1.17;
+
+1.17
+date	2011.01.28.00.47.17;	author rodmant;	state Exp;
+branches;
+next	1.16;
+
+1.16
+date	2011.01.27.02.37.19;	author rodmant;	state Exp;
+branches;
+next	1.15;
+
+1.15
+date	2011.01.27.02.13.42;	author rodmant;	state Exp;
+branches;
+next	1.14;
+
+1.14
+date	2011.01.27.01.20.43;	author rodmant;	state Exp;
+branches;
+next	1.13;
+
+1.13
+date	2011.01.25.02.34.46;	author rodmant;	state Exp;
+branches;
+next	1.12;
+
+1.12
+date	2011.01.23.01.10.39;	author rodmant;	state Exp;
+branches;
+next	1.11;
+
+1.11
+date	2011.01.23.00.07.23;	author rodmant;	state Exp;
+branches;
+next	1.10;
+
+1.10
+date	2011.01.22.23.34.08;	author rodmant;	state Exp;
+branches;
+next	1.9;
+
+1.9
+date	2011.01.22.23.04.03;	author rodmant;	state Exp;
+branches;
+next	1.8;
+
+1.8
+date	2011.01.22.22.51.18;	author rodmant;	state Exp;
+branches;
+next	1.7;
+
+1.7
+date	2011.01.22.02.12.24;	author rodmant;	state Exp;
+branches;
+next	1.6;
+
+1.6
+date	2011.01.20.02.24.40;	author rodmant;	state Exp;
+branches;
+next	1.5;
+
+1.5
+date	2011.01.20.02.07.43;	author rodmant;	state Exp;
+branches;
+next	1.4;
+
+1.4
+date	2011.01.20.01.45.51;	author rodmant;	state Exp;
+branches;
+next	1.3;
+
+1.3
+date	2011.01.15.14.54.29;	author rodmant;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2011.01.15.03.39.18;	author rodmant;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2011.01.15.03.13.35;	author rodmant;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.37
+log
+@*** empty log message ***
+@
+text
+@#!/usr/bin/env perl
+# TBD : sub routine ordering better, still needs work to reflect flow order
+
+$^W=1;
+  # equivalent to 'perl -w'
+use strict;
+
+use Getopt::Std;
+use Crypt::RC4;
+
+_SH_MIN_RCS_HEADER
+
+# --------------------------------------------------------------------
+# Synopsis: Encrypt/decrypt text using RC4. Supports a scheme
+#   for host password encrypt/decryption.  For usage:
+#   $ourname --help 
+# --------------------------------------------------------------------
+# Rating: tone: tool used: often stable: y TBDs: y noteable: y
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010 Tom Rodman <Rodman.T.S@@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+our($_29team);
+  # value set in dirdefs require in BEGIN block
+
+my ($_29r,$_29rev,$ourname,$USER,$passphrase,$config_dir,$default_config_dir);
+my ($pw_index,$default_key_file,$default_domain_file,@@match);
+our ($opt_N, $opt_L,$opt_l,$opt_m,$opt_P,$opt_p,$opt_C,$opt_D,$opt_D,$opt_u,$opt_d,$opt_c,$opt_k,$opt_K);
+  # needed by getopts
+my(@@domainpw_match,%domain);
+
+use Cwd 'realpath';
+BEGIN{
+# --------------------------------------------------------------------
+# define directory definitions for our world, in several env vars
+# --------------------------------------------------------------------
+  my ($startdir, $dirname);
+  $startdir= realpath;
+
+  $0 =~ m{^(.*)/} and $dirname=$1;
+  chdir "$dirname/../.." || die;
+    #cd to parent dir of parent dir of parent dir of $0
+    #we die if $0 has no "/"; that's OK
+
+  $_29r= realpath;
+
+  chdir "$startdir" || die;
+
+  ($_29rev = $dirname ) =~ s~^.*/~~;
+    # basename of $dirname
+
+  require "$_29r/package/$_29rev/main/etc/dirdefs.perl";
+
+}
+
+sub help 
+{
+print <<_end_of_here_doc_;
+${ourname}:
+
+Synopsis: Encrypt/decrypt text using RC4. Supports a scheme
+  for host password encrypt/decryption.
+
+  supporting files:
+    KEYFILE
+      A single line file containing a passphrase.  Required for any
+      use of $ourname.
+
+    Required for password lookups:
+      PASSWORDFILE
+        Each line has 5 colon delimited fields:
+
+          USERNAME:SHORT_HOSTNAME:OPTIONAL_DOMAIN:OPTIONAL DESCRIPTION:RC4_ENCRYPTED_PASSWORD
+
+      DOMAINFILE
+        Each line w/two colon delimited fields.
+          SHORT_HOSTNAME:DOMAINNAME
+
+  OPTIONs applying to all modes:
+
+     [-P] => personal CONFIG_DIR below \$HOME
+       changes CONFIG_DIR to ~/_.pwm
+
+       default CONFIG_DIR is $default_config_dir 
+    
+     [-p PASSWORDFILE ] 
+       default is CONFIG_DIR/.p
+       -p - => use STDIN 
+
+     [-l DOMAINFILE] 
+       default is CONFIG_DIR/login_domain
+
+     [{-k KEYFILE}|{-K KEYSTRING}]:
+       default KEYFILE is CONFIG_DIR/.k
+
+   password lookups:
+
+     -u {username:host}
+
+     Example:
+
+       $ourname -u smithj:host015
+       # print password for user smithj on host015
+   
+     [-L] => want local account, ignore DOMAINFILE
+
+   filter mode (*no* fields assumed):
+
+     -C => encode STDIN 
+       Example: echo here is any text|${ourname} -C |tee /tmp/encoded 
+
+     -D => decode STDIN (*no* fields assumed)
+       Example: ${ourname} -D < /tmp/encoded 
+
+   password-filter mode (only password field processed):
+
+     -mc and -md switches result in PASSWORDFILE
+     being used as STDIN. Add "-p -" to force true filter
+     behavior.
+
+     -mc => encode  
+       # think -m as in "maintenance"
+
+       Example:
+         echo root:host022::description:encrypted_pw::|$ourname -mc -p -
+
+     -md => decode
+
+   Example: adding new entry to passwd file:
+
+     echo 'jsmith:foo.org:::{plain text passwd}:'|$ourname -mcPp -|
+     tee /tmp/tmp_save|$ourname -mdPp -
+       # -P   => personal config dir for (passphrase) keyfile, and login_domain file
+       # -p - => password file is on STDIN
+       # -mc  => encode a plain text password file
+       # -dc  => decode a plain text password file
+      
+     # test a password lookup:
+       $ourname -p /tmp/tmp_save -Pu jsmith:foo.org
+
+_end_of_here_doc_
+}
+
+sub read_domain_file {
+  my $domain_file  = shift (@@_);
+  my (@@tmp,$tmp);
+
+  open(DOMAIN,"< $domain_file") or 
+    die ("$ourname:ERROR: can't open ${domain_file}: $!\n");
+
+  local $/;
+    # undefine "line record separator"
+
+  $tmp= <DOMAIN>;
+  $tmp =~ s/#.*\n/\n/mgs;
+    # cleanup comments
+
+  %domain = split(/\n|:/,$tmp);
+
+  close(DOMAIN);
+}
+
+sub read_keyfile {
+  # used by load_keyfile
+  my $key_file  = shift (@@_);
+  my $FUNCNAME = (caller(0))[3];
+     # name of this subroutine
+
+  open(KEY,"< $key_file") or 
+    die ("$ourname:$FUNCNAME:ERROR: can't open ${key_file}: $!\n");
+
+  local $/;
+    # undefine "line record separator"
+  $passphrase = <KEY>;
+
+  $passphrase =~ s/#.*\n/\n/mgs;
+    # cleanup comments
+
+  close(KEY);
+}
+
+sub load_keyfile {
+  my $FUNCNAME = (caller(0))[3];
+    # name of this subroutine
+
+  if ($opt_k) 
+  { read_keyfile $opt_k }
+  elsif (-s $default_key_file ) 
+  { read_keyfile $default_key_file }
+  else 
+  { print STDERR "$FUNCNAME:ERROR: no -k {keyfile}\n";
+    exit 1;
+  }
+}
+
+sub get_host_or_domain {
+  my $FUNCNAME = (caller(0))[3];
+    # name of this subroutine
+  my ($host, $login_domain) = @@_;
+
+  if ($host and $login_domain) 
+  {
+    print STDERR 
+      "ERROR:$FUNCNAME: only 1 of host [$host] or login domain [$login_domain] may be defined\n\n";
+    exit 1;
+  }
+  elsif ($host or $login_domain) 
+  { return ($host or $login_domain); }
+  else 
+  {
+    print STDERR "ERROR:$FUNCNAME: neither host nor login_domain defined\n\n";
+    exit 1;
+  }
+}
+
+sub unprotect_chars 
+{
+  # required by decode_entire_line
+  my $scale_ref    = shift (@@_) ;
+
+  $$scale_ref  =~ s/_colon_/:/g; 
+  $$scale_ref  =~ s/_carriage_/\r/g; 
+  $$scale_ref  =~ s/_newline_/\n/g; 
+}
+
+sub decode_pw_field {
+  # first arg == a reference to an array with lines in our "rc4 passwordfile" format
+  # 2nd arg   == optional, if it has any value then $want_password_only flag is set
+
+  # Acts on lines in @@$in_array_ref, which is assumed to be in our "rc4
+  # passwordfile" format.  This function decodes the password field on
+  # each line, and then either prints the entired line to STDOUT or if
+  # $want_password_only is true, only the password is printed.
+
+  my $FUNCNAME = (caller(0))[3];
+    # name of this subroutine
+  my ($in_array_ref,$want_password_only) = @@_ ;
+
+  my ($coded_pw,$host_or_domain,@@fields,$decoded_pw);
+
+  for (@@$in_array_ref) {
+    print,next if /^\s*#/;
+    print,next if /^\s*$/;
+    last if (/^__END__/);
+    chomp;
+    @@fields = split(/:/,$_) ;
+
+    my ($host,$login_domain) = @@fields[1,2] ; 
+
+    $host_or_domain = get_host_or_domain ($host,$login_domain) ;
+
+    $coded_pw =  $fields[$pw_index] ;
+
+    if (! $coded_pw ) { 
+      print "$ourname:$FUNCNAME: ERROR: empty password field in [@@$in_array_ref]\n";
+      exit 1;
+    }
+
+    ## restore troublesome chars
+      unprotect_chars \$coded_pw ;
+
+      $decoded_pw = 
+        $fields[$pw_index] = RC4( "$passphrase$host_or_domain", $coded_pw) ;
+
+    if($want_password_only) {
+
+      if ($opt_N)
+      { print "$decoded_pw";}
+      else
+      { print "$decoded_pw\n";}
+
+    } else
+    {
+      print join(":",@@fields) . "\n";
+    }
+  }
+}
+
+sub password_lookup_and_print {
+  # lookup $user and $host, in password lines, decode password and print to STDOUT
+  # Should be only one match, one answer, one password printed.
+
+  ## command line has -u USERNAME:HOSTNAME
+  my ($user,$host) = (split(":",$opt_u))[0,1] ; 
+
+  my ($cnt,$regxp,$login_domain,@@pw_file,$Domain);
+
+  # read all "RC4 password" lines
+  while (<>) {
+    next if /^\s*($|#)/;
+    close ARGV if (/^__END__/);
+    push(@@pw_file,$_);
+  }
+
+  if (! $host ) {
+    print STDERR "got [$opt_u], need hostname in 2nd (colon delimited) field\n"; 
+    exit 1;
+  }
+
+  if ($opt_L) {
+    # => ignore host's login_domain field.
+    # Password will probably only apply to this host.
+    $regxp = "${user}:$host:" ;
+    @@match =  grep (m{$regxp}, @@pw_file);
+  } 
+  elsif ($Domain = $domain{$host}) {
+    # $host in login_domain
+    $regxp = "${user}::$Domain";
+    @@match =  grep (m{$regxp}, @@pw_file);
+  } 
+  elsif (@@match =  grep (m<${user}:${host}:>, @@pw_file)){
+    # $host not in a larger login_domain
+    1;
+  }
+  else {
+    print STDERR "$ourname:ERROR: [$host] apparently not in a login_domain.\n";
+    print STDERR "  Also could not find non-domain host, search for: ${user}:${host}.\n";
+    exit 1;
+  }
+    
+  $cnt = @@match;
+  
+  if ($cnt > 1 ) {
+    print STDERR "$ourname:ERROR: too many matches for [$regxp]\n";
+    print STDERR "  [@@match]\n";
+    exit 1;
+  }
+  elsif ($cnt == 0 ) {
+    print STDERR "$ourname:ERROR: no match for [$regxp]\n";
+    exit 2;
+  }
+
+  decode_pw_field (\@@match,"just_password");
+    # prints decoded password to STDOUT
+
+  ## end of password_lookup_and_print
+} 
+
+sub protect_chars 
+{
+  # required by encode_entire_line
+  my $scale_ref    = shift (@@_) ;
+
+  $$scale_ref  =~ s/:/_colon_/g; 
+    # : used field sep in PASSWORDFILE
+  $$scale_ref  =~ s/\n/_newline_/gms; 
+  $$scale_ref  =~ s/\r/_carriage_/gms; 
+}
+
+sub encode_entire_line  {
+  # Every character in the string we are passed is encrypted, then printed to STDOUT.
+
+  my $in = shift(@@_);
+  chomp $in;
+
+  my $encoded_stg = RC4($passphrase,$in);
+
+  protect_chars \$encoded_stg ;
+    # protect troublesome chars
+
+  print "${encoded_stg}\n";
+}
+
+sub decode_entire_line  {
+  # Every character in the string we are passed is decrypted, then printed to STDOUT.
+  my $in = shift(@@_);
+  my $out;
+
+  chomp $in;
+  unprotect_chars \$in;
+    # unprotect troublesome chars
+
+  print RC4($passphrase,$in) . "\n";
+}
+
+sub encode_pw_field_filter  {
+  # Acts on <>. When on "password lines" of our "rc4 password
+  # line" (lines w/a plain text, ie non encrypted password), this
+  # function encodes password field.  Comment lines or blanks are
+  # unchanged.
+
+  my ($host,$coded_pw,$login_domain,$host_or_domain,@@fields);
+  $| = 1; 
+    # needed on linux (output auto flush)
+
+  while(<>) {
+    print,next if /^\s*($|#)/;
+      # show but don't encode comment or blank lines
+    close ARGV,next if (/^__END__/);
+
+    chomp;
+    @@fields = split(/:/);
+
+    ($host,$login_domain) = @@fields[1,2];
+    $host_or_domain = get_host_or_domain ($host,$login_domain) ;
+      # host_or_domain to lessen duplicate encrypted passwords
+
+    $coded_pw = RC4("$passphrase$host_or_domain", $fields[$pw_index]);
+
+    # protect troublesome chars
+    protect_chars \$coded_pw;
+
+    $fields[$pw_index] = $coded_pw ;
+
+    print join(":",@@fields) . "\n";
+  }
+}
+
+# ====================================================================
+## main ##
+# ====================================================================
+
+($ourname = $0 ) =~ s:^.*/::g; 
+  # get my own name
+my $pw_file_basen = ".rc4-2w";
+
+$pw_index = 4; 
+  # passwd is this field (starting w/field zero)
+
+$default_config_dir= "$_29team/$pw_file_basen"; 
+  # centralized/shared w/staff
+
+if (($ARGV[0] =~ /\-\-help/i ) or (! @@ARGV ) ) 
+{ &help; exit 0 }
+
+getopts('NLlmPp:CDu:dck:K:');
+
+if($opt_P) 
+{ our $HOME=$ENV{"HOME"};
+  $config_dir = "$HOME/$pw_file_basen";
+}
+else
+{ $config_dir= $default_config_dir }
+
+$default_key_file =    "$config_dir/.k" ;
+$default_domain_file = "$config_dir/login_domain" ;
+
+if($opt_p)     
+{ @@ARGV = ("$opt_p") }
+else
+{ #------------------------------------------------------------------
+  # allow cat-ing of password files like these three for example:
+  #  .p .p.wk .p.hm 
+  #------------------------------------------------------------------
+    opendir(DIRHANDLE,"$config_dir") or die 
+      "$ourname:ERROR: couldn't open dir: $config_dir : $!\n";
+    @@ARGV = grep (/^\.p(\.\w+)?$/ && ! /\.(swp|bak)$/i, readdir(DIRHANDLE));
+      # (.swp is the vim swap file extension, so we skip those)
+    map(s:^:$config_dir/:,@@ARGV); 
+      # prepend $config_dir
+    closedir(DIRHANDLE);
+}
+
+# read domain file
+if ($opt_l) 
+{ read_domain_file $opt_l }
+elsif (-s $default_domain_file ) 
+{ read_domain_file $default_domain_file  }
+
+# define master RC4 $passphrase
+if ($opt_K) { $passphrase = $opt_K }
+else        { load_keyfile }
+
+# --
+# initialization done
+
+# #################################################################### 
+# actions 
+#   for -u or -C or -D
+# #################################################################### 
+
+if($opt_u)
+{ password_lookup_and_print;
+    # lookup $user and $host, decode password and print to STDOUT
+  exit 0;
+}
+elsif ($opt_C) 
+{ @@ARGV = ("-");
+  encode_entire_line $_ while(<>);
+    # *every* character in $_ is encrypted.
+    # Results to STDOUT.
+
+  exit 0;
+}
+elsif ($opt_D) 
+{ @@ARGV = ("-");
+  decode_entire_line $_ while(<>);
+    # *every* character in $_ is decrypted.
+    # Results to STDOUT.
+  
+  exit  0;
+}
+
+# ********************************************************************
+# -maintenance mode-:
+#   -m
+#   act as a code (-mc) or decode (-md) RC4-password-file-filter:
+# ********************************************************************
+
+if($opt_m) 
+{ if ($opt_c) 
+  { encode_pw_field_filter;
+      # Acts on <>. When on "password lines": encodes password field.
+      # Comment lines or blanks are unchanged.
+      # Results to STDOUT.
+    exit;
+  }
+  elsif ($opt_d) 
+  { my @@text_in;  
+      # interesting that 'my' works, even though 'decode_pw_field' needs @@text_in.
+    while (<>)
+    { close ARGV, next if (/^__END__/);
+      push(@@text_in,$_);
+    }
+
+    decode_pw_field \@@text_in ;
+      # Decodes pw field leaving other fields alone.
+      # Results to STDOUT.
+    exit;
+  }
+  else { help; exit 2 }
+}
+
+##
+help; exit 2; 
+
+########################## end of script ###########################
+__END__
+
+m4_divert(-1)
+Tests:
+  myname=FILLIN
+  $myname -u doej:kkd100
+  $myname -u build_user:host574
+  $myname -u admin:argon
+  $myname -mc
+  $myname -md
+  $myname -mc -p - |tee /tmp/tmp_save  
+    # enter unencrypted passwd file lines, then EOT
+
+  echo 'jdoe:hostxyz:::mysecretpassword:'|$myname  -mcPp - |tee /tmp/tmp_save|$myname -mdPp -
+  cat -A /tmp/tmp_save
+
+  head $Const|$myname -C|tee /tmp/fi|$myname -D;(set -x;strings /tmp/fi) ## 
+    # $Const == arbitrary text file
+
+hints?:
+
+  ln -s /etc/local.site/._pwm ~/._pwm  # (one time)
+   : now repeat above tests with additional "-P" switch
+   rm /etc/local.site/._pwm # cleanup
+@
+
+
+1.36
+log
+@*** empty log message ***
+@
+text
+@d47 1
+a47 1
+our ($opt_L,$opt_l,$opt_m,$opt_P,$opt_p,$opt_C,$opt_D,$opt_D,$opt_u,$opt_d,$opt_c,$opt_k,$opt_K);
+d285 6
+a290 1
+      print "$decoded_pw\n";
+d445 1
+a445 1
+getopts('LlmPp:CDu:dck:K:');
+@
+
+
+1.35
+log
+@*** empty log message ***
+@
+text
+@d18 2
+a41 5
+# ====================================================================
+# where are test cases?:
+# ontology/tags:
+# --------------------------------------------------------------------
+
+@
+
+
+1.34
+log
+@*** empty log message ***
+@
+text
+@d98 1
+a98 1
+        Each line w/two colon delimitedd fields.
+d155 4
+@
+
+
+1.33
+log
+@*** empty log message ***
+@
+text
+@d21 9
+d31 8
+a38 2
+_29R_GROUP_LICENSE
+# --------------------------------------------------------------------
+a196 1
+
+@
+
+
+1.32
+log
+@*** empty log message ***
+@
+text
+@d151 2
+a152 1
+  open(DOMAIN,"< $domain_file") or die ("can't open ${domain_file}: $!\n");
+d154 2
+a155 3
+  @@tmp = <DOMAIN>;
+  undef $";
+  $tmp= join("",@@tmp);
+d157 1
+d175 6
+a180 2
+  #TBD add error checks
+  my @@passphrase = <KEY>;
+a181 2
+  undef $";
+  $passphrase = join("\n",@@passphrase);
+@
+
+
+1.31
+log
+@*** empty log message ***
+@
+text
+@d155 4
+a158 1
+  $tmp= join("\n",@@tmp);
+@
+
+
+1.30
+log
+@*** empty log message ***
+@
+text
+@d73 2
+a74 1
+      A single line file containing a passphrase.
+@
+
+
+1.29
+log
+@*** empty log message ***
+@
+text
+@d14 1
+a14 1
+# Synopsis: encrypt/decrypt text using RC4; also supports a scheme
+d68 1
+a68 1
+Synopsis: encrypt/decrypt text using RC4; also supports a scheme
+d82 1
+a82 1
+        Each line has two fields delimited by a colon:
+d88 1
+a88 1
+       change CONFIG_DIR to ~/_.pwm
+d111 1
+a111 1
+     [-L] => want local account (bypass NIS-like centralized passwd domain feature)
+d115 2
+a116 2
+    -C => encode STDIN 
+      Example: echo here is any text|${ourname} -C |tee /tmp/encoded 
+d118 2
+a119 2
+    -D => decode STDIN (*no* fields assumed)
+      Example: ${ourname} -D < /tmp/encoded 
+d123 2
+a124 2
+     Note: -mc and -md switches result in the password file
+     being used as STDIN; add "-p -" to force true filter
+d127 2
+a128 1
+     -mc => encode  # think -m as in "maintenance"
+d140 1
+a140 1
+     test:
+@
+
+
+1.28
+log
+@*** empty log message ***
+@
+text
+@d521 1
+a537 1
+m4_divert(-1)
+@
+
+
+1.27
+log
+@*** empty log message ***
+@
+text
+@d192 78
+a354 59
+sub unprotect_chars 
+{
+  # required by decode_entire_line
+  my $scale_ref    = shift (@@_) ;
+
+  $$scale_ref  =~ s/_colon_/:/g; 
+  $$scale_ref  =~ s/_carriage_/\r/g; 
+  $$scale_ref  =~ s/_newline_/\n/g; 
+}
+
+sub decode_pw_field {
+  # first arg == a reference to an array with lines in our "rc4 passwordfile" format
+  # 2nd arg   == optional, if it has any value then $want_password_only flag is set
+
+  # Acts on lines in @@$in_array_ref, which is assumed to be in our "rc4
+  # passwordfile" format.  This function decodes the password field on
+  # each line, and then either prints the entired line to STDOUT or if
+  # $want_password_only is true, only the password is printed.
+
+  my $FUNCNAME = (caller(0))[3];
+    # name of this subroutine
+  my ($in_array_ref,$want_password_only) = @@_ ;
+
+  my ($coded_pw,$host_or_domain,@@fields,$decoded_pw);
+
+  for (@@$in_array_ref) {
+    print,next if /^\s*#/;
+    print,next if /^\s*$/;
+    last if (/^__END__/);
+    chomp;
+    @@fields = split(/:/,$_) ;
+
+    my ($host,$login_domain) = @@fields[1,2] ; 
+
+    $host_or_domain = get_host_or_domain ($host,$login_domain) ;
+
+    $coded_pw =  $fields[$pw_index] ;
+
+    if (! $coded_pw ) { 
+      print "$ourname:$FUNCNAME: ERROR: empty password field in [@@$in_array_ref]\n";
+      exit 1;
+    }
+
+    ## restore troublesome chars
+      unprotect_chars \$coded_pw ;
+
+      $decoded_pw = 
+        $fields[$pw_index] = RC4( "$passphrase$host_or_domain", $coded_pw) ;
+
+    if($want_password_only) {
+      print "$decoded_pw\n";
+    } else
+    {
+      print join(":",@@fields) . "\n";
+    }
+  }
+}
+
+
+a399 29
+sub get_host_or_domain {
+  my $FUNCNAME = (caller(0))[3];
+    # name of this subroutine
+  my ($host, $login_domain) = @@_;
+
+  if ($host and $login_domain) 
+  {
+    print STDERR 
+      "ERROR:$FUNCNAME: only 1 of host [$host] or login domain [$login_domain] may be defined\n\n";
+    exit 1;
+  }
+  elsif ($host or $login_domain) 
+  { return ($host or $login_domain); }
+  else 
+  {
+    print STDERR "ERROR:$FUNCNAME: neither host nor login_domain defined\n\n";
+    exit 1;
+  }
+}
+
+sub get_USER {
+  my $OS = `uname -s` ;
+
+  if ($OS =~ /CYGWIN/ ) 
+  { $USER = $ENV{USERNAME} } 
+  else 
+  { $USER = $ENV{USER} }
+}
+
+@
+
+
+1.26
+log
+@*** empty log message ***
+@
+text
+@d161 1
+a178 1
+
+a189 1
+
+d254 1
+d261 4
+d266 9
+d279 1
+a284 1
+
+a334 13
+sub encode_entire_line  {
+  # Every character in the string we are passed is encrypted, then printed to STDOUT.
+
+  my $in = shift(@@_);
+  chomp $in;
+
+  my $encoded_stg = RC4($passphrase,$in);
+
+  protect_chars \$encoded_stg ;
+    # protect troublesome chars
+
+  print "${encoded_stg}\n";
+}
+a400 1
+
+@
+
+
+1.25
+log
+@*** empty log message ***
+@
+text
+@d2 1
+d145 5
+d151 3
+a153 3
+sub protect_chars 
+{
+  my $scale_ref    = shift (@@_) ;
+d155 1
+a155 4
+  $$scale_ref  =~ s/:/_colon_/g; 
+    # : used field sep in PASSWORDFILE
+  $$scale_ref  =~ s/\n/_newline_/gms; 
+  $$scale_ref  =~ s/\r/_carriage_/gms; 
+d157 1
+d160 10
+a169 3
+sub unprotect_chars 
+{
+  my $scale_ref    = shift (@@_) ;
+d171 2
+a172 3
+  $$scale_ref  =~ s/_colon_/:/g; 
+  $$scale_ref  =~ s/_carriage_/\r/g; 
+  $$scale_ref  =~ s/_newline_/\n/g; 
+d174 1
+d177 2
+a178 1
+sub get_host_or_domain {
+a180 1
+  my ($host, $login_domain) = @@_;
+d182 4
+a185 8
+  if ($host and $login_domain) 
+  {
+    print STDERR 
+      "ERROR:$FUNCNAME: only 1 of host [$host] or login domain [$login_domain] may be defined\n\n";
+    exit 1;
+  }
+  elsif ($host or $login_domain) 
+  { return ($host or $login_domain); }
+d187 1
+a187 2
+  {
+    print STDERR "ERROR:$FUNCNAME: neither host nor login_domain defined\n\n";
+d190 1
+d193 3
+a195 5
+sub encode_pw_field_filter  {
+  # Acts on <>. When on "password lines" of our "rc4 password
+  # line" (lines w/a plain text, ie non encrypted password), this
+  # function encodes password field.  Comment lines or blanks are
+  # unchanged.
+d197 2
+a198 3
+  my ($host,$coded_pw,$login_domain,$host_or_domain,@@fields);
+  $| = 1; 
+    # needed on linux (output auto flush)
+d200 1
+a200 4
+  while(<>) {
+    print,next if /^\s*($|#)/;
+      # show but don't encode comment or blank lines
+    close ARGV,next if (/^__END__/);
+d202 6
+a207 2
+    chomp;
+    @@fields = split(/:/);
+d209 4
+a212 3
+    ($host,$login_domain) = @@fields[1,2];
+    $host_or_domain = get_host_or_domain ($host,$login_domain) ;
+      # host_or_domain to lessen duplicate encrypted passwords
+d214 31
+a244 8
+    $coded_pw = RC4("$passphrase$host_or_domain", $fields[$pw_index]);
+
+    # protect troublesome chars
+    protect_chars \$coded_pw;
+
+    $fields[$pw_index] = $coded_pw ;
+
+    print join(":",@@fields) . "\n";
+a245 1
+}
+d247 2
+a248 2
+sub encode_entire_line  {
+  # Every character in the string we are passed is encrypted, then printed to STDOUT.
+d250 2
+a251 2
+  my $in = shift(@@_);
+  chomp $in;
+d253 3
+a255 1
+  my $encoded_stg = RC4($passphrase,$in);
+d257 4
+a260 2
+  protect_chars \$encoded_stg ;
+    # protect troublesome chars
+a261 1
+  print "${encoded_stg}\n";
+d264 3
+a266 4
+sub decode_entire_line  {
+  # Every character in the string we are passed is decrypted, then printed to STDOUT.
+  my $in = shift(@@_);
+  my $out;
+d268 3
+a270 3
+  chomp $in;
+  unprotect_chars \$in;
+    # unprotect troublesome chars
+a271 1
+  print RC4($passphrase,$in) . "\n";
+d322 2
+a323 3
+sub password_lookup_and_print {
+  # lookup $user and $host, in password lines, decode password and print to STDOUT
+  # Should be only one match, one answer, one password printed.
+d325 2
+a326 2
+  ## command line has -u USERNAME:HOSTNAME
+  my ($user,$host) = (split(":",$opt_u))[0,1] ; 
+d328 1
+a328 1
+  my ($cnt,$regxp,$login_domain,@@pw_file,$Domain);
+d330 2
+a331 6
+  # read all "RC4 password" lines
+  while (<>) {
+    next if /^\s*($|#)/;
+    close ARGV if (/^__END__/);
+    push(@@pw_file,$_);
+  }
+d333 2
+a334 4
+  if (! $host ) {
+    print STDERR "got [$opt_u], need hostname in 2nd (colon delimited) field\n"; 
+    exit 1;
+  }
+d336 4
+a339 32
+  if ($opt_L) {
+    # => ignore host's login_domain field.
+    # Password will probably only apply to this host.
+    $regxp = "${user}:$host:" ;
+    @@match =  grep (m{$regxp}, @@pw_file);
+  } 
+  elsif ($Domain = $domain{$host}) {
+    # $host in login_domain
+    $regxp = "${user}::$Domain";
+    @@match =  grep (m{$regxp}, @@pw_file);
+  } 
+  elsif (@@match =  grep (m<${user}:${host}:>, @@pw_file)){
+    # $host not in a larger login_domain
+    1;
+  }
+  else {
+    print STDERR "$ourname:ERROR: [$host] apparently not in a login_domain.\n";
+    print STDERR "  Also could not find non-domain host, search for: ${user}:${host}.\n";
+    exit 1;
+  }
+    
+  $cnt = @@match;
+  
+  if ($cnt > 1 ) {
+    print STDERR "$ourname:ERROR: too many matches for [$regxp]\n";
+    print STDERR "  [@@match]\n";
+    exit 1;
+  }
+  elsif ($cnt == 0 ) {
+    print STDERR "$ourname:ERROR: no match for [$regxp]\n";
+    exit 2;
+  }
+d341 3
+a343 2
+  decode_pw_field (\@@match,"just_password");
+    # prints decoded password to STDOUT
+d345 2
+a346 1
+} ## end of password_lookup_and_print
+d348 5
+a352 4
+sub read_keyfile {
+  my $key_file  = shift (@@_);
+  my $FUNCNAME = (caller(0))[3];
+     # name of this subroutine
+d354 3
+a356 2
+  open(KEY,"< $key_file") or 
+    die ("$ourname:$FUNCNAME:ERROR: can't open ${key_file}: $!\n");
+d358 4
+a361 2
+  #TBD add error checks
+  my @@passphrase = <KEY>;
+d363 2
+a364 2
+  undef $";
+  $passphrase = join("\n",@@passphrase);
+d366 3
+a368 2
+  close(KEY);
+}
+d370 1
+a370 3
+sub read_domain_file {
+  my $domain_file  = shift (@@_);
+  my (@@tmp,$tmp);
+d372 2
+a373 1
+  open(DOMAIN,"< $domain_file") or die ("can't open ${domain_file}: $!\n");
+d375 1
+a375 3
+  @@tmp = <DOMAIN>;
+  undef $";
+  $tmp= join("\n",@@tmp);
+d377 2
+a378 3
+  %domain = split(/\n|:/,$tmp);
+
+  close(DOMAIN);
+d381 1
+a381 2
+sub load_keyfile {
+
+d384 1
+d386 8
+a393 4
+  if ($opt_k) 
+  { read_keyfile $opt_k }
+  elsif (-s $default_key_file ) 
+  { read_keyfile $default_key_file }
+d395 2
+a396 1
+  { print STDERR "$FUNCNAME:ERROR: no -k {keyfile}\n";
+d399 1
+a400 1
+}
+@
+
+
+1.24
+log
+@*** empty log message ***
+@
+text
+@d30 1
+a30 1
+  # value set in a require
+a37 2
+my $pw_file_basen = "._pwm";
+
+a61 3
+require("$_29r/package/$_29rev/main/lib/perl/script_common.pl");
+  # $_29team is used below, hence $ourname is not "standalone".
+
+d145 2
+a146 1
+sub protect_chars {
+d156 2
+a157 1
+sub unprotect_chars {
+d293 1
+a293 1
+sub password_print {
+d350 1
+a350 1
+} ## end of password_print
+d412 1
+d415 2
+d473 1
+a473 1
+{ password_print;
+@
+
+
+1.23
+log
+@*** empty log message ***
+@
+text
+@a1 1
+# TBD explain config file formats
+d32 3
+a34 3
+my( $_29r, $_29rev, $ourname,$USER,$passphrase,$config_dir,$default_config_dir );
+my($pw_index,$default_key_file,$default_domain_file,@@match);
+our($opt_L,$opt_l,$opt_m,$opt_P,$opt_p,$opt_C,$opt_D,$opt_D,$opt_u,$opt_d,$opt_c,$opt_k,$opt_K);
+@
+
+
+1.22
+log
+@*** empty log message ***
+@
+text
+@d33 2
+a34 2
+my ($_29r,$_29rev,$ourname,$USER,$passphrase,$config_dir,$default_config_dir);
+my ($pw_index,$default_key_file,$default_domain_file,@@match);
+d150 1
+@
+
+
+1.21
+log
+@*** empty log message ***
+@
+text
+@d33 2
+a34 2
+my( $_29r, $_29rev, $ourname,$USER,$passphrase,$config_dir,$default_config_dir );
+my($pw_index,$default_key_file,$default_domain_file,@@match);
+@
+
+
+1.20
+log
+@*** empty log message ***
+@
+text
+@d8 3
+d36 1
+d39 1
+a39 1
+our $pw_file_basen = "._pwm";
+a149 3
+use Getopt::Std;
+use Crypt::RC4;
+
+@
+
+
+1.19
+log
+@*** empty log message ***
+@
+text
+@d27 5
+a31 2
+our($_29r, $_29rev, $_29team, $ourname, $default_config_dir, $config_dir,$passphrase);
+our($pw_index,$default_key_file,$default_domain_file,@@match);
+d33 1
+a33 1
+our(@@domainpw_match,%domain);
+a401 1
+our ($USER);
+@
+
+
+1.18
+log
+@*** empty log message ***
+@
+text
+@d541 1
+a541 1
+    # $Const == us constitution in text file
+d543 1
+@
+
+
+1.17
+log
+@*** empty log message ***
+@
+text
+@d383 1
+a383 1
+sub get_keyfile {
+a389 2
+  elsif ($opt_K) 
+  { read_keyfile }
+d399 1
+a399 3
+
+
+our ($USER,$OS);
+d403 4
+a406 6
+  if ($OS =~ /CYGWIN/ ) {
+    $USER = $ENV{USERNAME} ;
+  } 
+  else {
+    $USER = $ENV{USER} ;
+  }
+d420 2
+a421 1
+if (($ARGV[0] =~ /\-\-help/i ) or (! @@ARGV ) ) { &help; exit; }
+d425 2
+a426 2
+if($opt_P) {
+  our $HOME=$ENV{"HOME"};
+d430 1
+a430 1
+{ $config_dir= $default_config_dir ; }
+d435 2
+a436 3
+if($opt_p)     {
+  @@ARGV = ("$opt_p");
+}
+d438 1
+a438 3
+{
+
+  #------------------------------------------------------------------
+d457 1
+d459 1
+a459 1
+else        { get_keyfile }
+@
+
+
+1.16
+log
+@*** empty log message ***
+@
+text
+@d387 10
+a396 12
+  if ($opt_k) { 
+   read_keyfile $opt_k ;
+  }
+  elsif ($opt_K) {
+   read_keyfile; 
+  }
+  elsif (-s $default_key_file ) {
+   read_keyfile $default_key_file ;
+  }
+  else {
+   print STDERR "$FUNCNAME:ERROR: no -k {keyfile}\n";
+   exit 1;
+a400 1
+sub get_login_domain_file {
+a401 8
+  if ($opt_l) { 
+    read_domain_file $opt_l ;
+  }
+  elsif (-s $default_domain_file ) {
+    read_domain_file $default_domain_file ;
+  }
+
+}
+d459 5
+a463 2
+get_login_domain_file; 
+  # for encoding
+d468 3
+@
+
+
+1.15
+log
+@*** empty log message ***
+@
+text
+@a466 1
+    #  print ".. @@ARGV\n"; exit
+d488 4
+a491 6
+  while(<>) 
+  {
+    encode_entire_line $_;   
+      # *every* character in $_ is encrypted.
+      # Results to STDOUT.
+  }
+d496 4
+a499 5
+  while(<>) {
+    decode_entire_line $_;   
+      # *every* character in $_ is decrypted.
+      # Results to STDOUT.
+  }
+@
+
+
+1.14
+log
+@*** empty log message ***
+@
+text
+@d245 8
+a252 1
+  # decodes pw field leaving other fields alone
+d293 3
+d301 1
+a301 1
+  # read "RC4 password" lines
+d406 1
+a406 1
+   read_domain_file $opt_l ;
+d409 1
+a409 1
+   read_domain_file $default_domain_file ;
+d448 1
+a448 1
+$default_key_file = "$config_dir/.k" ;
+d474 2
+a475 6
+if ($opt_K) {
+  $passphrase = $opt_K ;
+}
+else {
+  get_keyfile ;
+}
+d482 2
+a483 2
+if($opt_u) {
+  password_print;
+d487 4
+a490 3
+elsif ($opt_C) {
+  @@ARGV = ("-");
+  while(<>) {
+d495 1
+a495 1
+  exit  0;
+d497 2
+a498 2
+elsif ($opt_D) {
+  @@ARGV = ("-");
+d513 3
+a515 3
+if($opt_m) {
+  if ($opt_c) {
+    encode_pw_field_filter;
+d522 1
+a522 2
+  {
+    my @@text_in;  
+d524 2
+a525 2
+    while (<>) {
+      close ARGV, next if (/^__END__/);
+d534 1
+a534 2
+  else 
+  { help; exit 2; }
+@
+
+
+1.13
+log
+@*** empty log message ***
+@
+text
+@d150 1
+a150 1
+    # : used later as field sep
+d186 4
+a189 2
+  # Acts on <>. When on "password lines": encodes password field.
+  # Comment lines or blanks are unchanged.
+d201 1
+a201 1
+    @@fields = split(/:/,$_);
+d219 2
+a221 1
+    # every character in $in is encrypted
+d233 1
+a249 1
+  my ($host,$login_domain) = @@_ ;
+d259 1
+a259 1
+    ($host,$login_domain) = @@fields[1,2] ; 
+@
+
+
+1.12
+log
+@*** empty log message ***
+@
+text
+@d69 14
+d98 1
+a98 1
+       default KEYFILE is {config_dir}/.k
+@
+
+
+1.11
+log
+@*** empty log message ***
+@
+text
+@a14 3
+#  year created: 
+# years updated:
+# --------------------------------------------------------------------
+d17 3
+a19 1
+# TBD - this must be re-written to be legal as GPL
+@
+
+
+1.10
+log
+@*** empty log message ***
+@
+text
+@d2 2
+d60 1
+a60 1
+  # TBD - can we be standalone??
+d67 4
+a70 1
+  global OPTIONs:
+d72 1
+a72 1
+     [-P] => personal CONFIG_DIR below your HOME dir
+d94 1
+a94 1
+       # get password for user smithj on mke100
+d119 1
+a119 1
+   Example: adding a new entry to passwd file:
+d121 2
+a122 2
+     echo 'trodman:foo.org:::{plain text passwd}:'|pwm -mcPp -|
+     tee /tmp/tmp_save|pwm -mdPp -
+d124 2
+a125 2
+     checking new entry:
+       pwm -Pu trodman:foo.org
+@
+
+
+1.9
+log
+@*** empty log message ***
+@
+text
+@d167 1
+a167 1
+sub encode  {
+d198 1
+a198 1
+sub encode_simple  {
+d203 1
+a203 2
+  my $coded_pw;
+  $coded_pw = RC4($passphrase,$in);
+d205 2
+a206 2
+  # protect troublesome chars
+  protect_chars \$coded_pw ;
+d208 1
+a208 1
+  print "${coded_pw}\n";
+d211 1
+a211 1
+sub decode_simple  {
+d213 2
+a214 1
+    # every character in $in is decrypted
+d216 2
+d219 1
+a219 6
+  ## unprotect troublesome chars
+    unprotect_chars \$in;
+
+  my $decoded_pw = RC4( $passphrase, $in);
+
+  print "${decoded_pw}\n";
+d222 1
+a222 1
+sub decode {
+d315 1
+a315 1
+  decode (\@@match,"just_password");
+d463 3
+a465 2
+    encode_simple $_;   
+      # *every* character in $_ is encrypted
+d472 3
+a474 2
+    decode_simple $_;   
+      # *every* character in $_ is decrypted
+d487 1
+a487 1
+    encode;
+d496 1
+a496 1
+      # interesting that 'my' works, even though 'decode' needs @@text_in.
+d502 1
+a502 1
+    decode \@@text_in ;
+@
+
+
+1.8
+log
+@*** empty log message ***
+@
+text
+@d454 2
+a455 1
+# actions:
+d460 1
+d464 6
+a469 6
+ @@ARGV = ("-");
+ while(<>) {
+   encode_simple $_;   
+     # *every* character in $_ is encrypted
+ }
+ exit  0;
+d472 6
+a477 6
+ @@ARGV = ("-");
+ while(<>) {
+   decode_simple $_;   
+     # *every* character in $_ is decrypted
+ }
+ exit  0;
+d491 1
+d504 2
+a505 1
+      # decodes pw field leaving other fields alone
+d509 1
+a509 1
+  { help; exit; }
+d512 2
+a513 2
+
+help; exit;
+@
+
+
+1.7
+log
+@*** empty log message ***
+@
+text
+@d267 3
+a269 4
+sub lup_user_and_host {
+  ##  user supplies username:hostname
+  my ($user,$host,$cnt,$search_for,$login_domain,@@pw_file);
+  my ($Domain);
+d271 3
+a273 1
+  # we're reading "RC4 password" lines
+d275 1
+a275 2
+    next if /^\s*#/;
+    next if /^\s*$/;
+a279 2
+  ($user,$host) = (split(":",$opt_u))[0,1] ; 
+
+d281 1
+a281 1
+    print STDERR "got [$opt_u], need hostname as 2nd (colon delimited) field\n"; 
+d286 18
+a303 19
+    # we are being told to ignore the host's login_domain
+    # so we're looking for the *local* account; ie the account
+    # that only exists for $host
+    $search_for = "${user}:$host:" ;
+    @@match =  grep (m{$search_for}, @@pw_file)  ;
+
+  } elsif ($Domain = $domain{$host}) {
+      # #host *is* in a login_domain
+      $search_for = "${user}::$Domain" ;
+      @@match =  grep (m{$search_for}, @@pw_file)  ;
+
+  } elsif(@@match =  grep (m<${user}:${host}:>, @@pw_file)){
+      # simple host not in a larger login_domain
+      $search_for = "${user}:${host}:" ;
+
+  } else {
+      print STDERR "OOPS [$host] apparently not in a login_domain.\n";
+      print STDERR "Also could not find ${user}:${host}: \n";
+      exit 1;
+d309 3
+a311 3
+   print STDERR "too many matches for [$search_for]\n";
+   print STDERR "[@@match]\n";
+   exit 1;
+d314 2
+a315 11
+   print STDERR "no match for [$search_for]\n";
+   exit 2;
+  }
+
+  if( $login_domain = $match[2]) {
+    # TBD/ huh???!:
+    $user  = $match[0];
+    @@domainpw_match = grep (m<${user}::${login_domain}:>,@@pw_file);
+  }
+  else {
+  1;
+d319 1
+d321 1
+a321 1
+} ## end of lup_user_and_host
+d458 1
+a458 1
+  lup_user_and_host;
+@
+
+
+1.6
+log
+@*** empty log message ***
+@
+text
+@d167 1
+a167 1
+sub encode2  {
+d214 1
+a344 1
+  #$"= undef; 
+a345 1
+  #$passphrase = "@@passphrase"  ;
+a348 1
+
+a357 1
+  #$"= undef;
+a358 1
+  #$tmp= "@@tmp";
+d497 1
+a497 1
+    encode2;
+@
+
+
+1.5
+log
+@*** empty log message ***
+@
+text
+@d159 1
+a159 3
+  {
+    return ($host or $login_domain)
+  }
+a164 1
+
+d176 2
+a177 4
+    print,next if /^\s*#/;
+      # show but don't encode comment lines
+    print,next if /^\s*$/;
+      # show but don't encode blank lines
+d183 1
+a183 1
+    ($host,$login_domain) = @@fields[1,2] ; 
+d193 1
+a197 19
+## TBD deprecate/eliminate "encode"
+#sub encode  {
+#  my @@in = @@_ ;
+#  my (@@fields,$coded_pw);
+#  for (@@in) {
+#    print,next if /^\s*#/;
+#
+#    chomp;
+#    @@fields = split(/:/,$_) ;
+#    $coded_pw = RC4($passphrase,$fields[$pw_index]);
+#
+#    # protect troublesome chars
+#    protect_chars \$coded_pw;
+#
+#    $fields[$pw_index] = $coded_pw ;
+#    print join(":",@@fields) . "\n";
+#  }
+#}
+#
+@
+
+
+1.4
+log
+@*** empty log message ***
+@
+text
+@a460 5
+# ====================================================================
+# much of this script assumes <> is a 2 way encoded password file
+# TBD: explain ..
+# ====================================================================
+
+d468 1
+a468 1
+  # allow cating of password files like these three for example:
+d472 1
+a472 1
+      "couldn't open dir: $config_dir : $!\n";
+d475 2
+a476 1
+    map(s:^:$config_dir/:,@@ARGV); #prepend $config_dir
+d481 2
+a482 1
+# ====================================================================
+d484 2
+a485 4
+get_login_domain_file ; # needed only for encoding
+
+if (! $opt_K) {
+  get_keyfile ;
+d488 1
+a488 1
+  $passphrase = $opt_K ;
+d491 4
+d518 2
+a519 1
+#   act as a code or decode RC4-password-file-filter:
+a522 1
+
+d527 1
+a530 1
+    #TBD create a decode2 for 1 line at a time processing
+d540 1
+d543 3
+a545 4
+  {
+    help;
+    exit;
+  }
+d547 1
+a547 6
+}
+else 
+{
+  help;
+  exit;
+}
+@
+
+
+1.3
+log
+@*** empty log message ***
+@
+text
+@d532 2
+a533 3
+    our @@text_in;  
+      # our because decode uses it 
+      # Still, not sure.. could my have been used?
+d535 1
+a535 4
+      if (/^__END__/) {
+        close ARGV;
+        next;
+      }
+@
+
+
+1.2
+log
+@*** empty log message ***
+@
+text
+@d6 1
+a6 8
+# ********************************************************************
+# $Source: /usr/local/7Rq/package/cur/auth/shar/bin/RCS/pwm._m4,v $
+# $Date: 2011/01/01 17:51:47 $
+# $Revision: 1.4 $      $Author: rodmant $
+# Author:  ....
+# User:    ....
+# Subject: ....
+# ********************************************************************
+d31 2
+a53 1
+    #not security risk if $0 is in correct commands dir
+d58 1
+d125 1
+a125 1
+require "getopts.pl";
+d203 22
+a224 17
+sub encode  {
+  # array taken in "whole"
+  my @@in = @@_ ;
+  my (@@fields,$coded_pw);
+  for (@@in) {
+    print,next if /^\s*#/;
+    chomp;
+    @@fields = split(/:/,$_) ;
+    $coded_pw = RC4( $passphrase, $fields[$pw_index]);
+
+    ## protect troublesome chars
+      protect_chars \$coded_pw;
+
+    $fields[$pw_index] = $coded_pw ;
+    print join(":",@@fields) . "\n";
+  }
+}
+d226 2
+a227 6
+sub encode_simple  {
+    my $in = shift(@@_);
+      # every character in $in is encrypted
+    my $coded_pw;
+    chomp $in;
+    $coded_pw = RC4( $passphrase, $in);
+d229 2
+a230 2
+    # protect troublesome chars
+    protect_chars \$coded_pw ;
+d232 1
+a232 1
+    print "${coded_pw}\n";
+d236 2
+a237 2
+    my $in = shift(@@_);
+    chomp $in;
+d239 2
+a240 2
+    ## unprotect troublesome chars
+      unprotect_chars \$in;
+d242 1
+a242 1
+    my $decoded_pw = RC4( $passphrase, $in);
+d244 1
+a244 1
+    print "${decoded_pw}\n";
+a435 1
+print "hi\n";
+d444 1
+a444 1
+$default_config_dir= "$_29team/._pwm"; 
+d449 1
+a449 3
+print "gzzz\n";
+&Getopts('LlmPp:CDu:dck:K:');
+print "afdf $opt_u   ggg\n";
+d453 1
+a453 1
+  $config_dir = "$HOME/._pwm";
+d563 7
+a569 6
+  pwm -u doej:kkd100
+  pwm -u build_user:host574
+  pwm -u admin:argon
+  pwm -mc
+  pwm -md
+  pwm -mc -p - |tee /tmp/tmp_save  
+d571 8
+a578 1
+  echo foobar|pwm -C|tee /tmp/fi|pwm -D;cat /tmp/fi
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d34 1
+a34 1
+our($pw_index,$default_key_file,$default_domain_file);
+d255 3
+a257 1
+  my ($host,$login_domain,$in_array_ref,$want_password_only) = @@_ ;
+d295 1
+a295 1
+  my ($user,$host,$cnt,@@match,$search_for,$login_domain,@@pw_file);
+d456 1
+a456 1
+print "afdf\n";
+a460 1
+
+d488 1
+a488 1
+      print ".. @@ARGV\n"; exit
+@

@@ -1,0 +1,181 @@
+#!/usr/bin/expect --
+
+# -------------------------------------------------------------------- 
+# Synopsis: Loads private ssh key specified to your ssh agent,
+#   supplying passphrase taken from encrypted file, starting an ssh
+#   agent if needed.  Uses keychain which gracefully handles case
+#   where key already loaded.
+# -------------------------------------------------------------------- 
+# Rating: tone: tool used: often stable: y notable: y
+# -------------------------------------------------------------------- 
+
+#exp_internal 1
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/auth-2011.04.03/shar/bin2/RCS/key2agent._m4,v $
+# $Date: 2012/01/16 01:40:43 $ GMT    $Revision: 1.9 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2011, 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+set password_lookup rc4-2w
+  # 'rc4-2w' is tool to encrypt and decrypt passwords, and is in PATH
+
+set ourname $argv0
+regsub .*/ $ourname "" ourname
+  #save our basename in $ourname
+
+# ******************************************************************** 
+# parse CLI switches
+# ******************************************************************** 
+set opt_P 0
+set opt_u 0
+
+set optstring u:P
+
+# use external GNU getopt, save results to $getopt_out_list
+
+set job {set -eu; eval set - $(getopt "$@");for arg;do echo -n "{$arg} ";done}
+set cmd [concat exec sh -c \{$job\} us -o $optstring -n $ourname -- $argv]
+  # concat so $argv may be expanded into multiple elements
+#puts [eval $cmd]; exit
+  # works
+    # ex
+    #   $ THISSCRIPT -Pu foo
+    #   {-P} {-u} {foo} {--}
+
+if [catch [concat $cmd] getopt_out_list] {
+  puts stderr $getopt_out_list
+  exit 1
+} 
+
+## parse $getopt_out_list
+
+proc shift {ls} {
+  # Adly Abdullah http://wiki.tcl.tk/16032
+  upvar 1 $ls LIST
+    # allows arg passed to this procedure to get changed by this procedure
+  if {[llength $LIST]} {
+    set ret [lindex $LIST 0]
+    set LIST [lreplace $LIST 0 0]
+       # delete 1st element in $LIST
+    return $ret
+  } else {
+    error "Ran out of list elements."
+  }
+}
+
+while {[llength $getopt_out_list]} {
+  switch -glob -- [lindex $getopt_out_list 0] {
+    
+    -u* { shift {getopt_out_list}; set opt_u [shift {getopt_out_list}] }
+    -P* { shift {getopt_out_list}; set opt_P 1 }
+
+    --* { shift {getopt_out_list} ; break }
+  }
+}
+
+
+if {$opt_P == 1 } {
+  set optional_flags "P"
+} else {
+  set optional_flags {}
+}
+
+# ====================================================================
+# $keyfilename is arg to -u
+# ====================================================================
+set keyfilename $opt_u
+
+# ====================================================================
+# get passphrase
+# ====================================================================
+
+  set PF "[exec $password_lookup -${optional_flags}u $keyfilename:key]"
+
+#puts "PF: $PF\r"; exit 0
+
+# ====================================================================
+# eof and timeout procedures
+# ====================================================================
+proc report_eof {ourname last_send_info spawnprocess} {
+  puts stderr "\r$ourname:ERROR: $spawnprocess closed unexpectedly"
+  puts stderr "  $last_send_info"
+  sleep 1
+  exit 1
+}
+
+proc report_timeout {ourname last_send_info spawnprocess} {
+  puts stderr "\r$ourname:ERROR: timed out waiting for expected response to last send"
+  puts stderr "  $last_send_info"
+  sleep 1
+  exit 2
+}
+
+# ====================================================================
+#  spawn keychain
+# ====================================================================
+
+set spawnprocess keychain
+
+set env(TERM) "vt100"; 
+  # value not imp, but must be set
+
+set timeout 20
+  # cygwin can be slow 
+
+spawn sh -c "set -eu;cd ~/.ssh;keychain $keyfilename"
+set last_send_info "spawned \[keychain $keyfilename\], timed out waiting for response"
+
+# ====================================================================
+# supply passphrase if needed
+# ====================================================================
+expect {
+
+  "Known ssh key:" {
+    # key already loaded/nothing to do
+    expect
+      # waits for eof from keychain
+    exit 0
+  }
+
+  "Enter passphrase for ${keyfilename}: " {
+    send "$PF\r"
+      set last_send_info "passphrase entered, wanted this response: \[Identit.* added\]"
+
+    expect {
+      -re "Identit.* added:" {
+        expect
+          # waits for eof from keychain
+        exit 0
+      }
+      eof     { report_eof     $ourname $last_send_info $spawnprocess }
+      timeout { report_timeout $ourname $last_send_info $spawnprocess }
+    }
+  }
+
+  eof     { report_eof     $ourname $last_send_info $spawnprocess }
+  timeout { report_timeout $ourname $last_send_info $spawnprocess }
+}
+
+puts stderr "$ourname:ERROR: internal script error"
+exit 1

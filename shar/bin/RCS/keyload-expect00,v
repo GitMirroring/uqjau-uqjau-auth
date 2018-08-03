@@ -1,0 +1,282 @@
+head	1.5;
+access;
+symbols;
+locks
+	rodmant:1.5; strict;
+comment	@# @;
+
+
+1.5
+date	2010.09.17.00.09.01;	author rodmant;	state Exp;
+branches;
+next	1.4;
+
+1.4
+date	2009.09.26.18.11.07;	author rodmant;	state Exp;
+branches;
+next	1.3;
+
+1.3
+date	2009.09.26.15.29.16;	author rodmant;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2009.09.26.15.25.29;	author rodmant;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2009.09.26.15.01.58;	author rodmant;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.5
+log
+@*** empty log message ***
+@
+text
+@#!/usr/bin/expect --
+# Synopsis: run keychain to load key specified. 'expect' interacts
+#   w/keychain to supply passphrase.  Handles case where key already
+#   loaded.
+
+#exp_internal 1
+
+regsub .*/ $argv0 "" ourname
+  #save our basename in $ourname
+
+set PWM pwm
+  # ie 'pwm' is in PATH
+
+# ====================================================================
+# crude method to handle possible -P or -N switch (wish we had getopts!)
+# ====================================================================
+set _ARG1_INDEX 0
+set _ARG2_INDEX 1
+
+set possible_switch [lindex $argv 0]
+if {[regexp {^-(.*)} $possible_switch matched sub1]} {
+
+  set possible_switch  $sub1
+
+  set _ARG1_INDEX [expr $_ARG1_INDEX + 1] ; # sort of a shift
+  set _ARG2_INDEX [expr $_ARG2_INDEX + 1]
+
+} else {
+
+  set possible_switch {}
+
+}
+
+# ====================================================================
+# keyfilename is first arg
+# ====================================================================
+set keyfilename [lindex $argv $_ARG1_INDEX ]
+
+# ====================================================================
+# Get password
+#   due to bug? in cygwin expect, must run this before spawn
+# ====================================================================
+
+  set PW "[exec $PWM -${possible_switch}u $keyfilename:key]"
+
+#puts "PW: $PW\r"; exit 0
+
+# ====================================================================
+# generic eof and timeout procedures
+# ====================================================================
+proc report_eof {ourname _comment_on_last_send spawnprocess} {
+  puts "\r$ourname: $_comment_on_last_send: $spawnprocess closed unexpectedly"
+  sleep 1; exit 1
+}
+
+proc report_timeout {ourname _comment_on_last_send spawnprocess} {
+  puts "\r$ourname: timed out waiting for expected response to last send"
+  puts "\r$ourname: about last send: \n  $_comment_on_last_send"
+  sleep 1; exit 2
+}
+
+# ====================================================================
+#  spawn keychain
+# ====================================================================
+
+set env(TERM) "vt100"; # actual value not imp, must be set though
+                       #  best if vt100 if old ataman telnetd is destination
+
+set quicktimeout 100
+set longtimeout 400
+set timeout $longtimeout
+#set timeout $quicktimeout # (works every where but on BLR build engine(s)) 
+
+# ####################################################################
+# ssh to HOST and run job ( no interactive login session )
+# ####################################################################
+
+set spawnprocess keychain
+
+spawn bash -c "cd ~/.ssh;keychain $keyfilename"
+
+# ====================================================================
+# wait for passphrase prompt
+# ====================================================================
+set __comment_on_last_send "no send yet, just spawned keychain"
+expect {
+
+  "Known ssh key:" {
+    # key already loaded/nothing to do
+    expect;
+      # waits for eof, so output is flushed?
+    exit;
+  }
+
+  "Enter passphrase for ${keyfilename}: " {
+    send "$PW\r"
+      set _comment_on_last_send "passphrase entered, waiting on job completion..."
+
+    expect {
+      "Identity added:" {
+        expect;
+          # waits for eof, so output is flushed?
+        exit;
+      }
+      eof {     report_eof     $ourname $__comment_on_last_send $spawnprocess }
+
+      timeout { report_timeout $ourname $__comment_on_last_send $spawnprocess }
+    }
+  }
+
+  eof {     report_eof     $ourname $__comment_on_last_send $spawnprocess }
+
+  timeout { report_timeout $ourname $__comment_on_last_send $spawnprocess }
+}
+
+exit 0
+
+@
+
+
+1.4
+log
+@*** empty log message ***
+@
+text
+@d2 3
+a4 2
+# run keychain to load key specified. expect interacts w/keychain to
+# supply passphrase.  Handles case where key already loaded.
+@
+
+
+1.3
+log
+@*** empty log message ***
+@
+text
+@a9 4
+# --------------------------------------------------------------------
+# set misc env vars
+# --------------------------------------------------------------------
+#set me $argv0
+d50 1
+a50 1
+proc report_eof {me _comment_on_last_send spawnprocess} {
+d55 1
+a55 1
+proc report_timeout {me _comment_on_last_send spawnprocess} {
+@
+
+
+1.2
+log
+@*** empty log message ***
+@
+text
+@d7 2
+a8 2
+regsub .*/ $argv0 "" me
+  #save our basename in $me
+d55 1
+a55 1
+  puts "\r$me: $_comment_on_last_send: $spawnprocess closed unexpectedly"
+d60 2
+a61 2
+  puts "\r$me: timed out waiting for expected response to last send"
+  puts "\r$me: about last send: \n  $_comment_on_last_send"
+d108 1
+a108 1
+      eof {     report_eof     $me $__comment_on_last_send $spawnprocess }
+d110 1
+a110 1
+      timeout { report_timeout $me $__comment_on_last_send $spawnprocess }
+d114 1
+a114 1
+  eof {     report_eof     $me $__comment_on_last_send $spawnprocess }
+d116 1
+a116 1
+  timeout { report_timeout $me $__comment_on_last_send $spawnprocess }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@a10 9
+# define unique job identifier $jobid
+#  $jobid will be echoed by bash after job done as a sign to expect
+#  that the job is complete
+# --------------------------------------------------------------------
+set tsid [exec /adm/bin/sys/s/tsid.sh]
+set random [exec bash -c "echo \$RANDOM"]
+set jobid $random.$tsid ;
+
+# --------------------------------------------------------------------
+d14 2
+a15 1
+set PWM "/adm/bin/sys/pwm"
+a120 37
+# ====================================================================
+# wait for completion of the *job*
+#  normal next send: echo job status
+# ====================================================================
+set __comment_on_last_send \
+  "waiting for job: $job_stg, normal next send echos jobid and job exit code"
+set timeout 86400 ; # 1 day, semicolon REQUIRED to allow this comment
+
+#puts "\rDEBUG: waiting for job $jobid to finish.."
+#exp_internal 1
+
+expect {
+  $jobid {
+    expect; # waits for eof, so output is flushed?
+
+    #puts "DEBUG: all done"
+    #set jobdone "jobid $jobid echo found after job completion"
+    #send ": expect found stg jobid:$jobid, so job returned, rshexp will now exit\r"
+
+    #system "rm -f $JOBSCRIPT"
+    exit 0
+  }
+
+  eof { 
+    report_eof $me $_comment_on_last_send $spawnprocess 
+    exit 1
+  }
+
+  timeout { 
+    report_timeout $me $_comment_on_last_send $spawnprocess 
+    exit 2
+  }
+
+}
+
+puts "\r$me:ERROR: internel script error, this should never be seen"
+exit 3
+@
